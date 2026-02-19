@@ -8,14 +8,13 @@ const signUp = async (payload: Record<string, unknown>) => {
   const email = payload.email as string;
   const password = payload.password as string;
 
-  if (password.length < 6) {
+  if (!password || password.length < 6) {
     throw new Error("Password must be at least 6 characters long");
   }
 
+  // Check if user exists
   const existingUser = await pool.query(
-    `
-            SELECT * FROM users WHERE email = $1
-        `,
+    `SELECT * FROM users WHERE email = $1`,
     [email.toLowerCase()]
   );
 
@@ -23,17 +22,36 @@ const signUp = async (payload: Record<string, unknown>) => {
     throw new Error("Email already exists");
   }
 
-  const hashedPass = await bcrypt.hash(password as string, 10);
+  // Hash password
+  const hashedPass = await bcrypt.hash(password, 10);
 
+  // Insert user
   const result = await pool.query(
-    `
-        INSERT INTO users(name, email, password, phone, role) VALUES ($1, $2, $3, $4,$5) RETURNING name, email, phone, role
-        `,
+    `INSERT INTO users(name, email, password, phone, role)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING id, name, email, phone, role`,
     [name, email.toLowerCase(), hashedPass, phone, role]
   );
 
-  return result.rows[0];
+  const user = result.rows[0];
+
+  // Generate JWT token
+  const token = jwt.sign(
+    {
+      id: user.id,
+      email: user.email,
+      role: user.role
+    },
+    config.jwt_secret as string,
+    { expiresIn: "1d" }
+  );
+
+  return {
+    user,
+    token
+  };
 };
+
 
 const signIn = async (payload: Record<string, unknown>) => {
   const email = payload.email as string;
