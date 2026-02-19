@@ -1,13 +1,12 @@
 import express from "express"
 import { vehicleControllers } from "./vehicles.controller";
+import verifyToken from "../../middleware/auth.middleware";
 const router = express.Router();
-console.log("vehicleControllers =", vehicleControllers);
 
-router.post('/', vehicleControllers.createVehicles);
-
+router.post('/', verifyToken("admin"), vehicleControllers.createVehicles);
 router.get("/", vehicleControllers.getVehicles);
-router.get("/:id", vehicleControllers.getSingleVehicles);
-router.put("/:id", vehicleControllers.updateVehicles)
-router.delete("/:id", vehicleControllers.deleteVehicles)
+router.get("/:vehicleId", vehicleControllers.getSingleVehicles);
+router.put("/:vehicleId", verifyToken("admin"), vehicleControllers.updateVehicles)
+router.delete("/:vehicleId", verifyToken("admin"), vehicleControllers.deleteVehicles)
 
 export const vehiclesRouter = router;

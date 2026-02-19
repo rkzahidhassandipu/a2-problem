@@ -38,7 +38,7 @@ const getVehicles = async (req: Request, res: Response) => {
 
 const getSingleVehicles =  async (req: Request, res: Response) => {
     try {
-        const result = await vehicleService.getSingleVehicles(req.params.id as string);
+        const result = await vehicleService.getSingleVehicles(req.params.vehicleId as string);
 
         if(result.rows.length === 0){
             res.status(400).json({
@@ -60,11 +60,11 @@ const getSingleVehicles =  async (req: Request, res: Response) => {
 }
 
 const updateVehicles = async (req: Request, res: Response) => {
-    const {id} = req.params;
+    const {vehicleId} = req.params;
     const {daily_rent_price, availability_status} = req.body;
 
     try {
-        const result = await vehicleService.updateVehicles(id, daily_rent_price,availability_status);
+        const result = await vehicleService.updateVehicles(vehicleId, daily_rent_price,availability_status);
 
         if(result.rows.length === 0){
             return res.status(404).json({
@@ -88,7 +88,7 @@ const updateVehicles = async (req: Request, res: Response) => {
 
 const deleteVehicles = async (req: Request, res: Response) => {
     try {
-        const {id} = req.params;
+        const {vehicleId} = req.params;
 
         if(!id){
             return res.status(400).json({
@@ -97,7 +97,7 @@ const deleteVehicles = async (req: Request, res: Response) => {
             })
         }
 
-        const result = await vehicleService.deleteVehicles(id);
+        const result = await vehicleService.deleteVehicles(vehicleId);
 
         if(!result || result.rowCount === 0){
             return res.status(404).json({

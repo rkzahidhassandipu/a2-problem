@@ -38,21 +38,21 @@ const getVehicles = async () =>{
     return result
 }
 
-const getSingleVehicles = async (id: string) => {
-    const result = await pool.query(`SELECT * FROM vehicles WHERE id = $1`, [id])
+const getSingleVehicles = async (vehicleId: string) => {
+    const result = await pool.query(`SELECT * FROM vehicles WHERE id = $1`, [vehicleId])
     return result
 }
 
-const updateVehicles = async (id: string, daily_rent_price: string, availability_status: string) => {
+const updateVehicles = async (vehicleId: string, daily_rent_price: string, availability_status: string) => {
     const result = await pool.query(`UPDATE vehicles SET daily_rent_price= COALESCE($1, daily_rent_price), availability_status = COALESCE($2, availability_status)WHERE id = $3 RETURNING *`,
-        [daily_rent_price, availability_status, id]
+        [daily_rent_price, availability_status, vehicleId]
     )
     return result;
 }
 
 
-const deleteVehicles = async (id: string) => {
-    const result = await pool.query(`DELETE FROM vehicles WHERE id = $1`,[id])
+const deleteVehicles = async (vehicleId: string) => {
+    const result = await pool.query(`DELETE FROM vehicles WHERE id = $1`,[vehicleId])
     return result;
 }
 

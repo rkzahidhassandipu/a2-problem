@@ -63,9 +63,10 @@ const signIn = async (payload: Record<string, unknown>) => {
       id: user.id,
       email: user.email,
       password: user.password,
+      role: user.role
     },
-    config.jwt_secret,
-    { expiresIn: "1h" }
+    config.jwt_secret as string,
+    { expiresIn: "7d" }
   );
 
   const {password: _, ...userData} = user;

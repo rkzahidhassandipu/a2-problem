@@ -5,7 +5,7 @@ import initDB from "./config/db";
 import { vehiclesRouter } from "./modules/vehicle/vehicles.route";
 import { usersRouter } from "./modules/users/users.route";
 import { authRouter } from "./modules/auth/auth.route";
-import { bookRouter } from "./booking/book.route";
+import { bookRouter } from "./modules/booking/book.route";
 
 
 const app = express();

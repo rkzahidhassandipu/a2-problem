@@ -1,35 +1,52 @@
 import { NextFunction, Request, Response } from "express";
-import jwt, {JwtPayload} from "jsonwebtoken";
+import jwt, { JwtPayload } from "jsonwebtoken";
 import config from "../config";
 
 const verifyToken = (...roles: string[]) => {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
-      const token = req.headers.authorization;
+      const authHeader = req.headers.authorization;
 
-      if (!token)
-        return res
-          .status(500)
-          .json({ success: false, message: "Token missing" });
-
-      const decoded = jwt.verify(token, config.jwt_secret as string) as JwtPayload;
-      req.user = decoded;
-
-      if(roles.length && !roles.includes(decoded.role as string)){
-        return res.status(500).json({
-            error: "unauthorized"
-        })
+      if (!authHeader) {
+        return res.status(401).json({
+          success: false,
+          message: "Authorization header missing",
+        });
       }
 
-      return next()
+      
+      const token = authHeader.split(" ")[1];
+
+      if (!token) {
+        return res.status(401).json({
+          success: false,
+          message: "Token missing",
+        });
+      }
+
+      const decoded = jwt.verify(
+        token,
+        config.jwt_secret as string
+      ) as JwtPayload;
+
+      req.user = decoded;
+
+      // Role check
+      if (roles.length && !roles.includes(decoded.role as string)) {
+        return res.status(403).json({
+          success: false,
+          message: "Forbidden",
+        });
+      }
+
+      next();
     } catch (error: any) {
-        res.status(500).json({
+      return res.status(401).json({
         success: false,
-        message: error.message,
+        message: "Invalid or expired token",
       });
     }
   };
 };
-
 
 export default verifyToken;
